@@ -1,6 +1,6 @@
 # Ranking methods
 
-For event $j$, forecaster $i$ reports $q_{ij}$ and incurs Brier loss $L_{ij}=(q_{ij}-Y_j)^2$. Write $O_i$ for its observed events and $F_j$ for the participants on event $j$. All four estimators return a score $S_i$ with larger values ranked higher. The evaluator compares that order with ascending common-panel risk $R_i$.
+For event $j$, forecaster $i$ reports $q_{ij}$ and incurs Brier loss $L_{ij}=(q_{ij}-Y_j)^2$. Write $O_i$ for its observed events and $F_j$ for the participants on event $j$. All estimators return a score $S_i$ with larger values ranked higher. The evaluator compares that order with ascending common-panel risk $R_i$.
 
 | Estimator | Calculation and interpretation | Origin and adaptation |
 | --- | --- | --- |
@@ -8,10 +8,11 @@ For event $j$, forecaster $i$ reports $q_{ij}$ and incurs Brier loss $L_{ij}=(q_
 | [Peer Brier](peer_brier.py) | Average peer mean loss minus own loss on each observed event. The event mean includes self. Only events with at least two participants count. | Project baseline inspired by peer-relative scoring. [Metaculus Peer Score](../../../reading/03_peer_score/scores_faq.md) uses log scores. Our Brier adaptation centers each event on its observed participants, so the reference changes when peers enter or retire. |
 | [Market-relative Brier](market_relative_brier.py) | Average $(m_j-Y_j)^2-L_{ij}$ over $O_i$, where $m_j$ is the market forecast. Positive values mean the forecaster beat the market on its own event set. | Implements the loss-difference part of [ForecastBench’s market-question adjustment](../../../reading/01_forecastbench/updated_ranking_methodology.pdf), with market weight one and without the common display offset. Requires a complete market series. |
 | [Fixed-effects Brier](fixed_effects_brier.py) | Fit $L_{ij}=a_i+b_j+e_{ij}$ by least squares on the observed pairs. Return $S_i=-(\hat a_i+\bar b)$, with $\bar b$ the unweighted mean fitted event effect over observed events. | Adopts the **dataset-question** OLS estimator and normalization from [ForecastBench §2](../../../reading/01_forecastbench/updated_ranking_methodology.pdf). Indirect overlap identifies forecaster contrasts under the additive model. |
+| [CollabEval Brier](collabeval.py) | Adjust observed mean Brier loss by a power-tuned difference between full-panel and observed-panel predicted loss. Return its negative. | [Fisch et al.](https://arxiv.org/pdf/2607.05046), Algorithms 1–3. Hold out events across targets together, keeping market losses visible. |
 
-The OLS fit fixes one active forecaster effect at zero. Adding the common event mean makes the reported score independent of that choice. Empty histories receive missing scores. If the active forecasters form multiple disconnected groups, the estimator returns missing scores for the global ranking. With complete overlap all four estimators rank forecasters identically.
+The OLS fit fixes one active forecaster effect at zero. Adding the common event mean makes the reported score independent of that choice. Empty histories receive missing scores. If the active forecasters form multiple disconnected groups, the estimator returns missing scores for the global ranking. With complete overlap all estimators rank forecasters identically.
 
-[FutureEval’s pairwise ridge regression](../../../reading/02_futureeval/model_leaderboard.md), IRT and matrix completion are candidates for future comparison. The current registry contains the four estimators above.
+[FutureEval’s pairwise ridge regression](../../../reading/02_futureeval/model_leaderboard.md) and IRT are candidates for future comparison.
 
 **Add a method**
 

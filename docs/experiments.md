@@ -78,3 +78,9 @@ Each output directory contains:
 - `summary.json`: method averages and Monte Carlo standard errors, plus paired method differences with their own standard errors.
 
 Runtime and machine metadata vary between runs. Scientific outputs are deterministic for the same environment and configuration. Full forecast matrices are not stored by default; reconstruct a world using the saved resolved simulation configuration and `world_seed`, then use `outcome_seed` with NumPy's default generator. Artifacts contain oracle information for analysis; never supply it to a ranking method. `runs/` is Git-ignored. Nothing is committed automatically.
+
+## CollabEval under random assignment
+
+Run `configs/collabeval_random.yaml` through the usual CLI. All targets are ranked and the market is an auxiliary anchor. The `tuned_market` comparator substitutes market loss directly for SVD predictions, using the same model-specific tuning formula. Diagnostics contain asymptotic marginal intervals for population **mean Brier loss**, in input ID order. Scores are negative loss. The interval claim assumes representative events, independent assignment and stable cross-predictions. A structurally missing historical domain can invalidate it.
+
+Empty histories have missing estimates. A singleton uses raw loss with an undefined interval. Constant predictions disable tuning. If a target supplies no training examples in a fold its SVD row starts at zero. Use `uv run python scripts/summarize_collabeval.py RUN_DIRECTORY` to check MSE, width and coverage against expected Brier loss under the uniform-event generator.

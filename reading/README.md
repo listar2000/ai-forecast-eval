@@ -48,3 +48,7 @@ Do not assume the meeting notes' claims that IRT necessarily requires MCMC or di
 - `02_futureeval/source/` retains the introductory methodology component as additional source material; it is not the complete methodology page.
 - The Metaculus source revision is in [metaculus_source_revision.txt](metaculus_source_revision.txt). [sources.json](sources.json) records source URLs and local file hashes.
 - These are snapshots retrieved on the date above, not archived versions from the meeting dates. Original authors retain their respective rights.
+
+## Matrix completion and prediction-powered inference
+
+Fisch et al., [CollabEval](https://arxiv.org/pdf/2607.05046), §§4.2–4.4 and Appendix D. Algorithms 1–3 describe event-level cross-fitting, iterative SVD and model-specific power tuning. Their intervals target a population mean under representative sampling.
