@@ -105,4 +105,4 @@ def test_runner_serializes_gap_and_leaves_scores_in_input_order():
     gap = rows[0]['pairwise_gap']
     assert [gap['left'], gap['right']] == ids
     assert gap['overlap'] == 10 and gap['lower'] <= gap['estimate'] <= gap['upper']
-    assert rows[0]['status'] == 'ok' and len(rows[0]['scores']) == 5
+    assert rows[0]['status'] == 'ok' and len(rows[0]['scores']) == len(cfg.simulation.forecasters.epsilons)

@@ -2,11 +2,13 @@
 
 Collected November 9, 2026. Scope: priorities 1–4 from the meeting-history reading list. These are source materials for subsequent reading, not a completed literature review.
 
+See [modeling question choice](participation-design.md) for the literature underlying the four main settings.
+
 ## 1. ForecastBench
 
 - **Read first:** [ForecastBench: Updated Ranking Methodology](01_forecastbench/updated_ranking_methodology.pdf). Separate supplemental technical report by Simas Kucinskas, Houtan Bastani, and Ezra Karger. [Original PDF](https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf).
 - [ForecastBench: A Dynamic Benchmark of AI Forecasting Capabilities](01_forecastbench/forecastbench_paper.pdf). Main paper and appendices. [arXiv record](https://arxiv.org/abs/2409.19839).
-- For the [domain-shift experiment](../configs/domain_shift.yaml), read §6 of the [ranking supplement](01_forecastbench/updated_ranking_methodology.pdf) on domain-specific forecaster strengths, and §3.2 on round-based sampling. The two-domain simulation isolates this limitation with a known common-population winner.
+- For the [clustered experiment](../configs/core/clustered.yaml), read §6 of the [ranking supplement](01_forecastbench/updated_ranking_methodology.pdf) on domain-specific forecaster strengths, and §3.2 on round-based sampling. The two-domain simulation isolates this limitation with a known common-population winner.
 - Reading focus: difficulty-adjusted Brier score, fixed-effect identification, use of market forecasts, and simulation assumptions.
 
 ## Fixed-effects identification

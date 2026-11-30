@@ -10,9 +10,11 @@
 **Add an experiment.** From the repository root, copy an existing scenario and edit its event count, coverage, methods, or number of replicates. Use `resample_world` to draw a new environment each time or `fixed_world` to hold forecasts and participation fixed while resampling outcomes.
 
 ```bash
-cp configs/random_missingness.yaml configs/my_experiment.yaml
+cp configs/core/mcar.yaml configs/my_experiment.yaml
 # Edit configs/my_experiment.yaml, then run:
 uv run forecast-eval configs/my_experiment.yaml --output runs/my_experiment
 ```
 
 Choose a fresh output directory. Read `summary.json` for the comparison and `replicates.jsonl` to inspect individual fits. See the [experiment guide](../../../docs/experiments.md) for metric definitions and output fields.
+
+The [four primary scenarios and results](../../../README.md#four-main-settings) use the same 30 forecasters. Follow the [experiment guide](../../../docs/experiments.md) to reproduce both tables.

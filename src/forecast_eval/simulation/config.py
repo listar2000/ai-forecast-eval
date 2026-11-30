@@ -31,20 +31,20 @@ class EventConfig:
 @dataclass(frozen=True)
 class ForecasterConfig:
     generator: str = 'additive_error'
-    epsilons: Tuple[float, ...] = (0.0, 0.025, 0.05, 0.1, 0.15)
+    epsilons: Tuple[float, ...] = tuple(i / 200 for i in range(30))
     sign_policy: str = 'independent_symmetric'
     second_domain_epsilons: Tuple[float, ...] = ()
 
     def __post_init__(self):
-        if self.generator not in ('additive_error', 'two_domain_error') or self.sign_policy != 'independent_symmetric':
+        if self.generator not in ('additive_error', 'two_domain_error', 'mixed_two_domain_error') or self.sign_policy != 'independent_symmetric':
             raise ValueError('Unknown forecaster generator or sign policy')
         if len(self.epsilons) < 2:
             raise ValueError('At least two forecasters are required')
-        if self.generator == 'two_domain_error':
+        if self.generator in ('two_domain_error', 'mixed_two_domain_error'):
             if len(self.second_domain_epsilons) != len(self.epsilons):
                 raise ValueError('Supply one second-domain epsilon per forecaster')
         elif self.second_domain_epsilons:
-            raise ValueError('second_domain_epsilons requires two_domain_error')
+            raise ValueError('second_domain_epsilons requires a two-domain generator')
         for epsilon in (*self.epsilons, *self.second_domain_epsilons):
             probability(epsilon, 'epsilon')
 
@@ -55,10 +55,21 @@ class ParticipationConfig:
     observation_probability: float = 0.5
     active_fraction: float = 0.6
     budget: int = 0
+    home_probability: float = 0.8
+    away_probability: float = 0.2
+    confidence_threshold: float = 0.65
+    selective_fraction: float = 0.5
 
     def __post_init__(self):
-        if self.mechanism not in ('complete', 'random', 'staggered', 'independent_budget', 'paired_budget'):
+        if self.mechanism not in ('complete', 'random', 'staggered', 'independent_budget', 'paired_budget',
+                                  'topic_block', 'confidence_threshold'):
             raise ValueError('Unknown participation mechanism')
+        probability(self.home_probability, 'home_probability')
+        probability(self.away_probability, 'away_probability')
+        probability(self.confidence_threshold, 'confidence_threshold')
+        probability(self.selective_fraction, 'selective_fraction')
+        if self.confidence_threshold < 0.5:
+            raise ValueError('confidence_threshold must be at least 0.5')
         probability(self.observation_probability, 'observation_probability')
         if type(self.budget) is not int or self.budget < 0:
             raise ValueError('budget must be a nonnegative integer')
@@ -101,8 +112,13 @@ class SimulationConfig:
 
     def __post_init__(self):
         lo, hi = self.events.probability_range
-        if self.forecasters.generator == 'two_domain_error' and self.events.count < 2:
+        if self.forecasters.generator in ('two_domain_error', 'mixed_two_domain_error') and self.events.count < 2:
             raise ValueError('Both domains require at least one event')
+        if self.participation.mechanism == 'topic_block':
+            if self.forecasters.generator != 'mixed_two_domain_error':
+                raise ValueError('topic_block requires mixed_two_domain_error')
+            if any(a == b for a, b in zip(self.forecasters.epsilons, self.forecasters.second_domain_epsilons)):
+                raise ValueError('Each specialist needs a strictly stronger topic')
         errors = [*self.forecasters.epsilons, *self.forecasters.second_domain_epsilons]
         if self.participation.budget > self.events.count:
             raise ValueError('Assignment budget exceeds available events')

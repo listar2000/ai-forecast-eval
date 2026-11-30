@@ -59,7 +59,7 @@ The components are intentionally small, typed functions rather than an inheritan
 4. Preserve a full potential forecast matrix before masking. Recompute oracle risk from actual probabilities/forecasts, rather than assuming it equals epsilon squared.
 5. Add analytic or controlled fixtures for the new behavior and a runnable YAML scenario.
 
-Currently `generate_mask` takes shape, configuration, and RNG. A selective-participation mechanism will need an explicit context argument describing what the selection policy can see (for example probabilities, domains, or a forecaster's private information). That context belongs to simulation and is never automatically exposed to ranking methods. Document the information assumptions for any adversarial policy.
+`generate_mask` accepts shape, configuration, RNG and optional simulation-only selection inputs. The topic-block rule uses group membership and event topic; the confidence rule uses the private forecasts and reporting policies. That context belongs to simulation and is never automatically exposed to ranking methods. Document the information assumptions for any adversarial policy.
 
 For logit errors, clipping, heteroskedastic forecasters, or domain-specific strengths, the current `compute_truth` still computes finite-reference squared probability risk correctly. For other estimands, implement an explicit truth option and document its relationship to the evaluation goal.
 
