@@ -52,7 +52,7 @@ the same seed for a control with identical potential forecasts and outcomes.
 - **Brier peer adjustment:** negative average of Brier loss minus the event's mean loss over observed forecasters, including self. Events with fewer than two participants are excluded. This deliberately simple baseline is not Metaculus's log-based Peer Score and does not solve shifting participant composition or disconnected comparison groups.
 - **Market-relative Brier:** negative average loss difference against the market on the same observed events. Requires the complete market anchor. An imperfect market can introduce additional noise.
 
-All returned scores are higher-is-better. Their numeric values are not assumed to share a skill scale. Under complete overlap all three methods differ only by a constant offset, so they must produce the same ranking.
+All returned scores are higher-is-better. Their numeric values are not assumed to share a skill scale. Under complete overlap all four methods differ only by a constant offset, so they must produce the same ranking.
 
 ## Metrics and failures
 

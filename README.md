@@ -1,6 +1,8 @@
 # AI Forecast Eval
 
-How reliably can we rank forecasters when they answer different questions? This project generates binary events and forecasters with known skill, gives each ranking method the same observed forecasts, and measures how often it recovers the true ordering. The initial baselines use mean Brier loss, peer adjustment, and market-relative scoring.
+How reliably can we rank forecasters when they answer different questions? This project generates binary events and forecasters with known skill, gives each ranking method the same observed forecasts, and measures how often it recovers the true ordering. Implemented methods include mean Brier loss, peer and market adjustments, and two-way fixed effects.
+
+[Read the two-page research note](docs/research-note.pdf) for the research question, estimators, and latest controlled comparison. For weekly updates, edit the [printable source](docs/research-note.html) and rebuild with `uvx weasyprint docs/research-note.html docs/research-note.pdf`.
 
 ## Quick start
 

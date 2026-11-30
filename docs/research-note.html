@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Ranking forecasters on a changing question set</title>
+<style>
+@page{size:letter;margin:.73in .85in .65in}
+*{box-sizing:border-box}body{margin:0;color:#202d32;font:11.4pt/1.4 Georgia,"Liberation Serif",serif}
+article+article{break-before:page}header,footer,th,.label,caption{font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;color:#246263;border-bottom:1px solid #497b7c;padding-bottom:7px;font-size:9pt}
+h1{font: bold 26pt/1.08 Georgia,serif;color:#142f39;margin:18px 0 12px}
+h2{font:bold 15.5pt Georgia,serif;margin:17px 0 5px;color:#18424b}p{margin:5px 0 8px}
+.eq{background:#eff5f4;border-left:3px solid #488080;padding:9px 13px;margin:9px 0;font-size:12pt}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:10.7pt}
+th,td{padding:5px 8px;border-bottom:1px solid #cbd8d8;text-align:left}th{color:#285659;background:#eff5f4;font-size:9pt}
+.num{text-align:right;font-variant-numeric:tabular-nums}.small,footer{font-size:9.4pt}footer{border-top:1px solid #aebfc0;margin-top:14px;padding-top:8px;color:#394d54}a{color:#215b71}
+</style>
+<article>
+<header><span>AI Forecasting Ranking · Research progress</span><span>30 November 2026 · 1 / 2</span></header>
+<h1>Ranking forecasters on a changing question set</h1>
+<p>A new model cannot make an uncontaminated forecast for an event that has already resolved. Its mean score and its predecessor’s mean score can therefore reflect different topics, different peers, and different amounts of outcome noise. What would their ordering be if they had faced the same events?</p>
+<h2>A common target, even when forecasts are missing</h2>
+<p>For each of <i>J</i> binary events, draw a probability <i>p<sub>j</sub></i> and one shared outcome <i>Y<sub>j</sub></i> ∼ Bernoulli(<i>p<sub>j</sub></i>). Generate a potential forecast <i>q<sub>ij</sub></i> for every model, then reveal only the reports allowed by its participation window. Every estimator sees the same reports and outcomes.</p>
+<div class="eq"><i>R<sub>i</sub></i> = (1/<i>J</i>) Σ<sub>j</sub> (<i>q<sub>ij</sub></i> − <i>p<sub>j</sub></i>)² &nbsp; · &nbsp; lower common-panel risk indicates greater skill.</div>
+<p>Expected Brier loss on an event is <i>p<sub>j</sub></i>(1 − <i>p<sub>j</sub></i>) + (<i>q<sub>ij</sub></i> − <i>p<sub>j</sub></i>)². Averaging over the same events gives every model the same first term. The simulator knows the second term even for hidden reports, so it can grade an estimated ranking against a known target.</p>
+<h2>Two experiments expose different failure modes</h2>
+<p><b>Changing peers.</b> Five models enter in sequence. Each answers 600 of 1,000 events, with independent probabilities drawn uniformly from [0.2, 0.8]. Each forecast is the true probability plus or minus a model-specific error of fixed size. Skill gaps stay constant across questions, while the pool of competitors changes.</p>
+<p><b>Changing topics.</b> Two specialists and a generalist enter in sequence across two equal topic blocks. The specialists’ error sizes are 0.02 and 0.18, in opposite order. Each encounters 500 questions in its stronger domain and 100 in its weaker one. The generalist’s error size is always 0.10.</p>
+<table><thead><tr><th>Expected excess Brier loss</th><th class="num">Own 600 questions</th><th class="num">Common 1,000 questions</th></tr></thead><tbody>
+<tr><td>Either specialist</td><td class="num">0.00573</td><td class="num">0.01640</td></tr>
+<tr><td>Generalist</td><td class="num">0.01000</td><td class="num">0.01000</td></tr></tbody></table>
+<p>On its own questions, either specialist has lower expected excess loss. Giving both topics equal weight reverses that conclusion. Here the target topic mix is part of the scientific question.</p>
+<p><b>How we grade a ranking.</b> Pairwise accuracy counts correctly ordered pairs with distinct risks. Kendall’s τ<sub>b</sub> summarizes agreement with ties. Best selection measures how often we pick an oracle winner, and regret measures the excess risk of that choice. A tied first place is broken uniformly.</p>
+</article><article>
+<header><span>AI Forecasting Ranking · Research progress</span><span>30 November 2026 · 2 / 2</span></header>
+<h1>What the estimators recover</h1>
+<p><b>Score averages and anchors.</b> The three baselines average Brier loss, subtract the event’s mean participant loss, or subtract a complete market forecast’s loss. Peer centering inherits changes in the peer group. Market adjustment relies on the anchor’s relative skill across the questions a model sees.</p>
+<p><b>Additive fixed effects.</b> Following ForecastBench’s dataset-question estimator, fit observed losses as <i>L<sub>ij</sub> = a<sub>i</sub> + b<sub>j</sub> + e<sub>ij</sub></i> by least squares. Shared questions identify forecaster differences, including through intermediate competitors. A global ordering requires connected overlap. The model assigns each question the same difficulty shift for every forecaster. <a href="https://forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf">ForecastBench supplement, §§2 and 6</a>.</p>
+<table><thead><tr><th>Implemented estimator</th><th class="num">Changing peers<br>Pairs correct</th><th class="num">Changing topics<br>Generalist selected</th></tr></thead><tbody>
+<tr><td>Mean Brier</td><td class="num">87.50%</td><td class="num">9.5%</td></tr>
+<tr><td>Peer-adjusted Brier</td><td class="num">78.70%</td><td class="num">9.0%</td></tr>
+<tr><td>Market-relative Brier</td><td class="num">88.95%</td><td class="num">Market disabled</td></tr>
+<tr><td>Fixed-effects Brier</td><td class="num">91.85%</td><td class="num">7.0%</td></tr></tbody></table>
+<p class="small">200 paired replicates per design, seed 1234. In the changing-peers setting, fixed effects gained 4.35 percentage points over mean Brier (paired Monte Carlo SE 1.06 points). With complete participation in the two-topic control, all three enabled estimators selected the generalist in 82% of runs.</p>
+<h2>Which assumption should we relax next?</h2>
+<p><b>Pairwise regression.</b> FutureEval fits regularized skill differences to head-to-head log scores. This can stabilize thinly observed models. A common skill gap still cannot express two specialists trading places across domains. A Brier version would isolate the effect of regression from the choice of scoring rule. <a href="https://www.metaculus.com/notebooks/42076/the-futureeval-model-leaderboard/">FutureEval methodology</a>.</p>
+<p><b>Item response theory.</b> IRT models can allow questions to differ in how strongly they separate model abilities. Multiple ability dimensions could represent specialization. For forecasts we need to specify the response being modeled and translate fitted abilities back to expected loss on the reference mix. <a href="https://proceedings.mlr.press/v235/maia-polo24a.html">Maia Polo et al., 2024</a>.</p>
+<p><b>Matrix completion.</b> A low-rank model adds a forecaster–question interaction, such as <i>u<sub>i</sub></i> · <i>v<sub>j</sub></i>, to the additive effects. Averaging predicted losses across the common panel gives a ranking. Sparse topic blocks may leave those interactions weakly identified. <a href="https://doi.org/10.1007/s10208-009-9045-5">Candès &amp; Recht, 2009</a>.</p>
+<footer><b>Discussion for this week.</b> Before fitting latent factors, try the simplest diagnostic: estimate each model’s loss separately by observed topic and reweight both topics equally. Vary the number of weak-domain questions and measure when this recovers the generalist. The three families above remain research candidates.</footer>
+</article></html>
