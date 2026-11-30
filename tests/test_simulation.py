@@ -71,3 +71,22 @@ def test_valid_boundary_and_invalid_overflow():
     with pytest.raises(ValueError):
         SimulationConfig(events=EventConfig(probability_range=(0.8,0.8)),
                          forecasters=ForecasterConfig(epsilons=(0,0.200000000000005)))
+
+
+def test_domain_shift_reverses_specialists_on_their_entry_windows():
+    from pathlib import Path
+    from forecast_eval.experiments.config import load_config
+
+    config = load_config(Path(__file__).resolve().parents[1] / 'configs/domain_shift.yaml').simulation
+    world = generate_world(config, 7)
+    errors = (world.truth.potential_forecasts - world.truth.probabilities) ** 2
+    np.testing.assert_allclose(world.truth.risks, [0.0164, 0.01, 0.0164])
+    observed = np.nanmean(np.where(world.mask, errors, np.nan), axis=1)
+    np.testing.assert_allclose(observed, [0.0344 / 6, 0.01, 0.0344 / 6])
+
+
+@pytest.mark.parametrize('secondary', [(0.1,), (0.1, 0.4)])
+def test_invalid_domain_errors(secondary):
+    with pytest.raises(ValueError):
+        SimulationConfig(forecasters=ForecasterConfig(
+            generator='two_domain_error', epsilons=(0.1, 0.1), second_domain_epsilons=secondary))

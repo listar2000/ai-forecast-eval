@@ -32,6 +32,19 @@ Staggered entry follows the order of `epsilons`. The sample configuration puts t
 
 The YAML files expose event count, probability range, forecaster errors, participation, market quality, seed, repetitions, methods, and metrics. Unknown keys and unsupported options are rejected. Repeat a method with different parameters by giving each entry a unique `label`.
 
+### Domain specialization under staggered entry
+
+Run `configs/domain_shift.yaml` to switch topics halfway through the event sequence.
+The first floor(N/2) events use `epsilons` and the rest use `second_domain_epsilons`.
+Only forecast error magnitudes change across topics. Both topics draw event probabilities
+from the same distribution. The oracle still weights all events equally.
+
+Each specialist answers 500 questions in its strong domain and 100 in its weak one.
+Its expected excess Brier loss on that window is 0.00573, versus 0.0164 on the
+full panel. The generalist has risk 0.01 on either panel. Thus both specialists
+can appear better than the true winner. Set participation to `complete` with
+the same seed for a control with identical potential forecasts and outcomes.
+
 ## Included methods
 
 - **Mean Brier:** negative average observed Brier loss.
