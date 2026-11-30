@@ -5,6 +5,7 @@ import numpy as np
 
 from ..contracts import RankingResult
 from .base import RankingMethod
+from .collabeval_pair import estimate_gap
 
 
 def _complete(loss, observed):
@@ -59,7 +60,7 @@ def estimate_mean(loss, prediction):
 
 
 class CollabEvalBrier(RankingMethod):
-    def __init__(self, *, folds=10, predictor='svd', confidence=0.9, random_state=None):
+    def __init__(self, *, folds=10, predictor='svd', confidence=0.9, pair=None, random_state=None):
         super().__init__(random_state=random_state)
         if type(folds) is not int or folds < 2:
             raise ValueError('folds must be an integer >= 2')
@@ -67,24 +68,38 @@ class CollabEvalBrier(RankingMethod):
             raise ValueError('predictor must be svd or market')
         if not 0 < confidence < 1:
             raise ValueError('confidence must be between 0 and 1')
+        if pair is not None and (not isinstance(pair, (tuple, list)) or len(pair) != 2
+                                 or not all(isinstance(name, str) for name in pair) or pair[0] == pair[1]):
+            raise ValueError('pair must contain two distinct forecaster IDs')
+        self.pair = tuple(pair) if pair is not None else None
         self.folds = folds
         self.predictor = predictor
         self.confidence = confidence
 
     def fit(self, data):
         self._result = None
-        if data.market_forecasts is None:
-            raise ValueError('CollabEval requires a complete market anchor')
         loss = (data.forecasts - data.outcomes)**2
-        market = (data.market_forecasts - data.outcomes)**2
+        anchors = []
+        if data.market_forecasts is not None:
+            anchors.append((data.market_forecasts - data.outcomes)**2)
         if self.predictor == 'market':
-            prediction = np.broadcast_to(market, loss.shape)
+            if not anchors:
+                raise ValueError('The market control requires market forecasts')
+            prediction = np.broadcast_to(anchors[0], loss.shape)
         else:
-            prediction = cross_predictions(loss, market[None, :], self.folds,
+            if data.anchor_forecasts is not None:
+                anchors.extend((data.anchor_forecasts - data.outcomes)**2)
+            if not anchors:
+                raise ValueError('CollabEval requires at least one dense anchor')
+            prediction = cross_predictions(loss, np.stack(anchors), self.folds,
                                            np.random.default_rng(self.random_state))
+        pairwise_gap = None
+        if self.pair:
+            indices = [data.forecaster_ids.index(name) for name in self.pair]
+            pairwise_gap = estimate_gap(self.pair, loss[indices], prediction[indices], self.confidence)
         means, errors, weights = np.array([estimate_mean(y, z) for y, z in zip(loss, prediction)]).T
         radius = NormalDist().inv_cdf((1 + self.confidence)/2) * errors
         self._result = RankingResult(data.forecaster_ids, -means, {
             'confidence': self.confidence, 'power_weights': weights,
-            'mean_loss_intervals': np.column_stack([means - radius, means + radius])})
+            'mean_loss_intervals': np.column_stack([means - radius, means + radius])}, pairwise_gap=pairwise_gap)
         return self

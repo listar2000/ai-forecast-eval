@@ -21,3 +21,5 @@ The OLS fit fixes one active forecaster effect at zero. Adding the common event 
 3. Import the class in `registry.py` and add its YAML name to `METHODS`. Add an entry under `methods` in an experiment config, using `parameters` for constructor arguments. Check the scores on a small dataset with a known answer.
 
 The [extension guide](../../../docs/extending.md) includes a class template and a configuration example for comparing two parameter settings.
+
+CollabEval also accepts dense auxiliary forecasters. Specifying a pair of ranked IDs produces an Algorithm 4 loss-gap estimate and interval, using the observed overlap and pair-specific power weights. See the [prospective comparison](../../../docs/experiments.md#prospective-paired-comparisons).

@@ -17,6 +17,7 @@ class ObservedForecasts:
     forecasts: np.ndarray  # forecasters x events; NaN means unobserved
     outcomes: np.ndarray  # one shared outcome per event
     market_forecasts: Optional[np.ndarray] = None
+    anchor_forecasts: Optional[np.ndarray] = None
 
     def __post_init__(self):
         object.__setattr__(self, 'forecaster_ids', tuple(self.forecaster_ids))
@@ -34,6 +35,13 @@ class ObservedForecasts:
             raise ValueError('Observed forecasts must lie in [0, 1]')
         object.__setattr__(self, 'forecasts', q)
         object.__setattr__(self, 'outcomes', y)
+        if self.anchor_forecasts is not None:
+            anchors = readonly_array(self.anchor_forecasts)
+            if anchors.ndim != 2 or anchors.shape[1] != len(y) or not np.isfinite(anchors).all():
+                raise ValueError('Anchor forecasts must be a complete anchors x events matrix')
+            if ((anchors < 0) | (anchors > 1)).any():
+                raise ValueError('Anchor forecasts must lie in [0, 1]')
+            object.__setattr__(self, 'anchor_forecasts', anchors)
         if self.market_forecasts is not None:
             m = readonly_array(self.market_forecasts)
             if m.shape != y.shape or not np.isfinite(m).all() or ((m < 0) | (m > 1)).any():
@@ -55,10 +63,23 @@ class SimulationTruth:
 
 
 @dataclass(frozen=True)
+class PairwiseLossGap:
+    """Left minus right population loss, with a marginal normal interval."""
+    left: str
+    right: str
+    estimate: float
+    lower: float
+    upper: float
+    confidence: float
+    overlap: int
+
+
+@dataclass(frozen=True)
 class RankingResult:
     forecaster_ids: Tuple[str, ...]
     scores: np.ndarray  # higher is better; NaN means not estimable
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
+    pairwise_gap: Optional[PairwiseLossGap] = None
 
     def __post_init__(self):
         object.__setattr__(self, 'forecaster_ids', tuple(self.forecaster_ids))
