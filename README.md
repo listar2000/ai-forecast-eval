@@ -23,11 +23,46 @@ $$
 
 Lower risk is better. The simulator knows this quantity for every forecaster, including those that answered only a few questions. True probabilities and hidden forecasts are reserved for evaluation.
 
-**Why the reference set matters.** In the two-topic scenario, a specialist has squared error 0.0004 on its strong topic and 0.0324 on its weak one. Its participation window contains five strong-topic questions for every weak one, giving risk 0.00573 on its own history. On the equally weighted full panel its risk is 0.0164. A generalist with risk 0.01 on both topics therefore wins on the common panel, even though the specialist looks better on its observed mix.
+## Four main settings
+
+Each simulated benchmark has **30 ranked forecasters and 1,000 binary events**. Fifteen specialize in each of two topics. There are 500 questions per topic, shuffled into the same sequence for all four settings. Every forecaster is more accurate on their own topic, and some lose more accuracy than others outside it. The same market forecast is available on every event. Within a replicate, the only change across settings is which forecasts become visible.
+
+| Setting | Who forecasts on each event? |
+| --- | --- |
+| [Everyone answers](configs/core/complete.yaml) | All 30 forecasters report on all 1,000 events. This measures ranking error from finite outcomes alone, given the forecasts. |
+| [Completely missing at random](configs/core/mcar.yaml) | Flip an independent fair coin for each forecaster–event pair. |
+| [Clustered by topic](configs/core/clustered.yaml) | A specialist answers 80% of questions in their stronger topic and 20% in the other, in expectation. The cross-topic reports connect the groups. |
+| [Confidence-based abstention](configs/core/abstention.yaml) | Randomly choose 15 forecasters to withhold private forecasts strictly between 35% and 65%. The other 15 answer by fair coin. Everyone forms their forecast before the outcome is known. |
+
+The three incomplete settings each yield 500 reports per forecaster in expectation. The clustered design uses a Bernoulli block model for who answers whom. The abstention design uses the forecaster’s private probability as a confidence threshold. The [design note](reading/participation-design.md) explains their precedents in forecasting tournaments, block modeling and selective prediction, including which parameters we chose ourselves.
+
+## Ranking results
+
+Each setting was run 200 times (seed 1234). A correct pair means the estimator ranks the lower-risk forecaster higher. Selecting the best is harder: it must pick the single lowest-risk forecaster among 30.
+
+**Forecaster pairs correctly ordered (%)**
+
+| Setting | Mean Brier | Peer Brier | Market-relative | Fixed effects | Tuned market | CollabEval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Everyone answers | 83.33 | 83.33 | 83.33 | 83.33 | 83.33 | 83.33 |
+| Completely random | 67.97 | 77.19 | 72.32 | 77.19 | 73.40 | 68.40 |
+| Clustered by topic | 64.24 | 74.60 | 68.36 | 74.21 | 69.69 | 65.07 |
+| Confidence-based abstention | 66.02 | 77.86 | 72.78 | 77.94 | 69.65 | 64.50 |
+
+**Runs selecting the best forecaster (%)**
+
+| Setting | Mean Brier | Peer Brier | Market-relative | Fixed effects | Tuned market | CollabEval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Everyone answers | 25.50 | 25.50 | 25.50 | 25.50 | 25.50 | 25.50 |
+| Completely random | 9.50 | 11.00 | 8.50 | 11.00 | 12.00 | 9.50 |
+| Clustered by topic | 7.50 | 8.50 | 11.00 | 10.50 | 8.00 | 7.50 |
+| Confidence-based abstention | 15.00 | 14.50 | 12.00 | 15.50 | 10.00 | 5.50 |
+
+Peer adjustment and ForecastBench fixed effects gave the most accurate pair orderings in the three incomplete settings. Winning the leaderboard was much less reliable: even with every forecast visible, the true best forecaster won in only 25.5% of runs. [Experiment and reproduction guide](docs/experiments.md)
 
 | Stage | What is implemented |
 | --- | --- |
-| [Simulate](src/forecast_eval/simulation/README.md) | Generate potential forecasts with constant or topic-specific error magnitudes. Observe a complete panel, a random subset, or staggered model lifetimes. Resample entire worlds or only their outcomes. |
+| [Simulate](src/forecast_eval/simulation/README.md) | Generate potential forecasts with constant or topic-specific error magnitudes. Apply one of the four reporting rules above. Resample entire worlds or only their outcomes. |
 | [Estimate](src/forecast_eval/methods/README.md) | Rank by mean Brier loss, peer-adjusted loss, market-relative loss, forecaster and question fixed effects, or cross-fitted CollabEval Brier estimates. |
 | [Evaluate](src/forecast_eval/evaluation/README.md) | Compare each ranking with the oracle using pairwise accuracy, Kendall’s tau-b, best-model selection, and selection regret. Paired replicates quantify Monte Carlo uncertainty in method comparisons. |
 
@@ -39,7 +74,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run 
 
 ```bash
 uv sync --locked
-uv run forecast-eval configs/complete_overlap.yaml --output runs/first_run
+uv run forecast-eval configs/core/complete.yaml --output runs/first_run
 uv run pytest -q
 ```
 
@@ -49,7 +84,7 @@ Open `runs/first_run/summary.json` for the ranking metrics and paired method com
 
 | Path | Purpose |
 | --- | --- |
-| [configs/](configs/) | Runnable scenarios for complete overlap, random missingness, staggered participation, and repeated outcomes in a fixed world |
+| [configs/](configs/) | The four main YAML configurations are in [configs/core/](configs/core/); earlier scenario families remain available |
 | [simulation/](src/forecast_eval/simulation/) | Generate events, forecasts, participation masks, outcomes, and ground-truth skill |
 | [methods/](src/forecast_eval/methods/) | Implement and register ranking methods using the shared [data and result types](src/forecast_eval/contracts.py) |
 | [evaluation/](src/forecast_eval/evaluation/) | Compare estimated rankings with ground truth |

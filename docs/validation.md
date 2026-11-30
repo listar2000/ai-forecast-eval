@@ -1,5 +1,7 @@
 # Validation report
 
+Historical three- and five-forecaster results below use the original configurations. See the [current 30-forecaster results](../README.md#ranking-results).
+
 Executed November 9, 2026 in the project-local virtual environment. No commits were made.
 
 ## Automated checks

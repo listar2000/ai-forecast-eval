@@ -2,8 +2,21 @@ import numpy as np
 from .config import ParticipationConfig
 
 
-def generate_mask(shape, config: ParticipationConfig, rng: np.random.Generator):
+def generate_mask(shape, config: ParticipationConfig, rng: np.random.Generator, *, forecasts=None,
+                  topics=None, home_topics=None, selective_reporters=None):
     n, j = shape
+    if config.mechanism == 'topic_block':
+        if topics is None or home_topics is None:
+            raise ValueError('topic_block requires event and forecaster topics')
+        home = home_topics[:, None] == topics
+        chances = np.where(home, config.home_probability, config.away_probability)
+        return rng.random(shape) < chances
+    if config.mechanism == 'confidence_threshold':
+        if forecasts is None or selective_reporters is None:
+            raise ValueError('confidence_threshold requires private forecasts and reporter policies')
+        confident = np.maximum(forecasts, 1 - forecasts) >= config.confidence_threshold
+        random_reports = rng.random(shape) < config.observation_probability
+        return np.where(selective_reporters[:, None], confident, random_reports)
     if config.mechanism == 'complete':
         return np.ones(shape, dtype=bool)
     if config.mechanism == 'random':

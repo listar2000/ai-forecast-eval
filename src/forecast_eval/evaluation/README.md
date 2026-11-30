@@ -14,6 +14,8 @@ For example, if the estimator ties two models with risks 0.0100 and 0.0164 for f
 
 Differences of at most $10^{-12}$ count as ties. If any forecaster lacks a finite score, all four ranking metrics are undefined for that replicate. Summaries report valid counts, failures, and partial rankings. For paired comparisons, the runner averages within-replicate differences over jointly valid replicates and reports their sample standard deviation divided by the square root of that count (at least two required). This measures Monte Carlo precision across runs. Uncertainty about a particular leaderboard remains an open research question.
 
+See [ranking results for the four main settings](../../../README.md#ranking-results) for both pairwise accuracy and best selection.
+
 ## Implementation
 
 [evaluate.py](evaluate.py) aligns scores and oracle risks by forecaster ID and reports the fraction of forecasters with a finite estimate. [ranking.py](ranking.py) computes pairwise accuracy, Kendall’s tau-b, best-forecaster selection, and selection regret. Higher scores indicate better estimated skill. Lower oracle risk indicates better true skill.

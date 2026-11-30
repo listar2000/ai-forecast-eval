@@ -78,6 +78,9 @@ def test_domain_shift_reverses_specialists_on_their_entry_windows():
     from forecast_eval.experiments.config import load_config
 
     config = load_config(Path(__file__).resolve().parents[1] / 'configs/domain_shift.yaml').simulation
+    # Work the original three-person example by hand inside the larger scenario.
+    config = replace(config, forecasters=replace(config.forecasters,
+                     epsilons=(.02, .10, .18), second_domain_epsilons=(.18, .10, .02)))
     world = generate_world(config, 7)
     errors = (world.truth.potential_forecasts - world.truth.probabilities) ** 2
     np.testing.assert_allclose(world.truth.risks, [0.0164, 0.01, 0.0164])
@@ -90,3 +93,51 @@ def test_invalid_domain_errors(secondary):
     with pytest.raises(ValueError):
         SimulationConfig(forecasters=ForecasterConfig(
             generator='two_domain_error', epsilons=(0.1, 0.1), second_domain_epsilons=secondary))
+
+
+def test_four_main_designs_share_world_and_only_change_reporting():
+    from forecast_eval.experiments.config import load_config
+
+    worlds = {}
+    for name in ('complete', 'mcar', 'clustered', 'abstention'):
+        config = load_config(f'configs/core/{name}.yaml').simulation
+        worlds[name] = generate_world(config, 271)
+    complete = worlds['complete']
+    assert complete.mask.shape == (30, 1000) and complete.mask.all()
+    assert complete.topics.sum() == 500 and np.any(np.diff(complete.topics[:500]))
+    for world in worlds.values():
+        np.testing.assert_array_equal(world.topics, complete.topics)
+        np.testing.assert_array_equal(world.truth.potential_forecasts, complete.truth.potential_forecasts)
+        np.testing.assert_array_equal(world.market_forecasts, complete.market_forecasts)
+        np.testing.assert_array_equal(world.observe(np.random.default_rng(12)).outcomes,
+                                      complete.observe(np.random.default_rng(12)).outcomes)
+    # Topic expertise follows from the full-panel errors, independently of the mask.
+    loss = (complete.truth.potential_forecasts - complete.truth.probabilities)**2
+    stronger_topic = loss[:, complete.topics].mean(1) < loss[:, ~complete.topics].mean(1)
+    assert stronger_topic.sum() == 15
+    home = stronger_topic[:, None] == complete.topics
+    assert .78 < worlds['clustered'].mask[home].mean() < .82
+    assert .18 < worlds['clustered'].mask[~home].mean() < .22
+    for block in (home, ~home):
+        assert .48 < worlds['mcar'].mask[block].mean() < .52
+    selective = worlds['abstention']
+    rows = selective.selective_reporters
+    assert rows.sum() == 15
+    q = selective.truth.potential_forecasts
+    np.testing.assert_array_equal(selective.mask[rows], np.maximum(q[rows], 1-q[rows]) >= .65)
+    uncertain = np.maximum(q[~rows], 1-q[~rows]) < .65
+    assert .47 < selective.mask[~rows][uncertain].mean() < .53
+    assert not np.array_equal(rows, generate_world(config, 272).selective_reporters)
+
+
+def test_reporting_context_validation_and_cutoff_boundary():
+    from forecast_eval.simulation.participation import generate_mask
+
+    with pytest.raises(ValueError, match='mixed_two_domain'):
+        SimulationConfig(participation=ParticipationConfig('topic_block'))
+    with pytest.raises(ValueError, match='threshold'):
+        ParticipationConfig('confidence_threshold', confidence_threshold=.4)
+    q = np.array([[.35, .3501, .5, .6499, .65]])
+    mask = generate_mask(q.shape, ParticipationConfig('confidence_threshold'),
+                         np.random.default_rng(8), forecasts=q, selective_reporters=np.array([True]))
+    np.testing.assert_array_equal(mask, [[True, False, False, False, True]])

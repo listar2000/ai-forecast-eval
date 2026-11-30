@@ -14,6 +14,8 @@ The OLS fit fixes one active forecaster effect at zero. Adding the common event 
 
 [FutureEval’s pairwise ridge regression](../../../reading/02_futureeval/model_leaderboard.md) and IRT are candidates for future comparison.
 
+[Compare these methods across the four main settings](../../../README.md#ranking-results). The tuned-market column uses the CollabEval formula with market loss as its only predictor.
+
 **Add a method**
 
 1. Create a module here and subclass `RankingMethod`. Accept `random_state` if you define a constructor. In `fit`, clear the previous result and compute scores from the supplied observations.

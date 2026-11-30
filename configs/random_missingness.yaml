@@ -8,7 +8,6 @@ simulation:
     probability_range: [0.2, 0.8]
   forecasters:
     generator: additive_error
-    epsilons: [0.0, 0.025, 0.05, 0.1, 0.15]
     sign_policy: independent_symmetric
   participation:
     mechanism: random

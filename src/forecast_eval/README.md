@@ -11,4 +11,4 @@ Each Monte Carlo replicate creates one forecasting dataset. Every method sees th
 
 [contracts.py](contracts.py) defines the three objects passed between modules. Methods receive `ObservedForecasts` and return a `RankingResult`. The evaluator also receives `SimulationTruth`.
 
-To run a new comparison, start with a YAML file in [configs](../../configs/). The `forecast-eval` command loads it through [cli.py](cli.py). Running `python -m forecast_eval` uses the same entry point through [__main__.py](__main__.py).
+To run a new comparison, start with one of the [four primary YAML files](../../configs/core/); the [results tables](../../README.md#ranking-results) compare the methods. The `forecast-eval` command loads it through [cli.py](cli.py). Running `python -m forecast_eval` uses the same entry point through [__main__.py](__main__.py).

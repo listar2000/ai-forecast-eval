@@ -3,50 +3,38 @@
 From the repository root, use `uv sync --locked` to install the package and development tools from `uv.lock`. After changing dependencies in `pyproject.toml`, run `uv lock` and include the updated lockfile with the change.
 
 ```bash
-uv run forecast-eval configs/random_missingness.yaml --output runs/random_run
+uv run forecast-eval configs/core/mcar.yaml --output runs/random_run
 uv run python scripts/validate_simulations.py --output runs/new_validation
 ```
 
 Choose a fresh output directory for each run. The CLI exits with status 0 for complete rankings, 1 for a failed fit or partial ranking, and 2 for invalid input. Ties can leave a metric undefined even when the ranking is complete.
 
-## What is simulated
+## Four main simulations
 
-For event j, draw a true probability p_j uniformly from a configured interval. Forecaster i reports q_ij = p_j ± epsilon_i, with independent symmetric signs. Sample one Bernoulli outcome per event, shared across all forecasters. A separate participation mask determines which forecasts are visible to ranking methods. The optional market is another additive-error forecast for every event, with its own random stream.
+Each simulated benchmark has **30 ranked forecasters and 1,000 binary events**. Fifteen specialize in each of two topics. There are 500 questions per topic, shuffled into the same sequence for all four settings. Every forecaster is more accurate on their own topic, and some lose more accuracy than others outside it. The same market forecast is available on every event. Within a replicate, the only change across settings is which forecasts become visible.
 
-The generator rejects error magnitudes that would put probabilities outside [0,1]; it does not clip forecasts. Uniform event probabilities can also be constant by using identical endpoints.
+| Setting | Who forecasts on each event? |
+| --- | --- |
+| [Everyone answers](../configs/core/complete.yaml) | All 30 forecasters report on all 1,000 events. This measures ranking error from finite outcomes alone, given the forecasts. |
+| [Completely missing at random](../configs/core/mcar.yaml) | Flip an independent fair coin for each forecaster–event pair. |
+| [Clustered by topic](../configs/core/clustered.yaml) | A specialist answers 80% of questions in their stronger topic and 20% in the other, in expectation. The cross-topic reports connect the groups. |
+| [Confidence-based abstention](../configs/core/abstention.yaml) | Randomly choose 15 forecasters to withhold private forecasts strictly between 35% and 65%. The other 15 answer by fair coin. Everyone forms their forecast before the outcome is known. |
 
-Ground-truth risk is the mean squared probability error over the **full common event set**, not over each model's observed subset. In this generator, it is epsilon_i squared. Expected Brier loss is p_j(1-p_j) + (q_ij-p_j)^2, so this oracle ranking also orders expected Brier losses on the common reference set. This is a specific estimand, not a universal definition of forecasting skill.
+Run the four YAMLs from the repository root. Each must use a fresh output directory.
 
-Methods receive an `ObservedForecasts` object containing IDs, masked forecasts, shared outcomes, and optional market forecasts. They do not receive true probabilities or hidden potential forecasts. Arrays are copied and read-only. Oracle data is retained separately for evaluation.
+```bash
+mkdir -p runs/core
+for setting in complete mcar clustered abstention; do
+  OPENBLAS_NUM_THREADS=1 uv run forecast-eval "configs/core/$setting.yaml" --output "runs/core/$setting"
+done
+uv run python scripts/summarize_core.py runs/core
+```
 
-## Scenarios
-
-| Config | Participation | Monte Carlo mode |
-| --- | --- | --- |
-| `configs/complete_overlap.yaml` | Every forecaster answers every event | Resample everything |
-| `configs/random_missingness.yaml` | Independent observation probability 0.35 | Resample everything |
-| `configs/staggered_participation.yaml` | Contiguous lifetimes spanning 60% of events | Resample everything |
-| `configs/fixed_world.yaml` | Complete overlap | Hold probabilities, forecasts, market and mask fixed; resample outcomes |
-
-Staggered entry follows the order of `epsilons`. The sample configuration puts the strongest forecaster first. Reverse the list to represent improving later entrants. Events are IID in all initial examples: temporal difficulty drift and strategic task selection are future mechanisms, not simulated implicitly.
-
-The YAML files expose event count, probability range, forecaster errors, participation, market quality, seed, repetitions, methods, and metrics. Unknown keys and unsupported options are rejected. Repeat a method with different parameters by giving each entry a unique `label`.
-
-### Domain specialization under staggered entry
-
-Run `configs/domain_shift.yaml` to switch topics halfway through the event sequence.
-The first floor(N/2) events use `epsilons` and the rest use `second_domain_epsilons`.
-Only forecast error magnitudes change across topics. Both topics draw event probabilities
-from the same distribution. The oracle still weights all events equally.
-
-Each specialist answers 500 questions in its strong domain and 100 in its weak one.
-Its expected excess Brier loss on that window is 0.00573, versus 0.0164 on the
-full panel. The generalist has risk 0.01 on either panel. Thus both specialists
-can appear better than the true winner. Set participation to `complete` with
-the same seed for a control with identical potential forecasts and outcomes.
+The output reproduces the [two ranking tables](../README.md#ranking-results). Within each setting, all six methods receive the same observed forecasts and outcomes. The market is available to methods that use it. The tuned market control is a variant of CollabEval. The mean reporting rates were 100.00%, 49.99%, 50.02%, and 49.98% respectively. Probabilities are uniform on [0.2, 0.8]; forecast errors have independent random signs. The oracle averages squared probability error over all 1,000 potential forecasts per model. See the [research design](../reading/participation-design.md) for the exact error profiles, sampling assumptions, and derivation of matched coverage.
 
 ## Included methods
 
+- **CollabEval Brier:** use cross-fitted loss predictions to estimate how the observed questions differ from the full panel. The tuned-market comparator uses the market alone for this adjustment.
 - **Fixed-effects Brier:** jointly fit forecaster and question effects to the observed losses. The score is the negative fitted loss averaged over observed questions. A disconnected overlap graph cannot support a common ranking.
 - **Mean Brier:** negative average observed Brier loss.
 - **Brier peer adjustment:** negative average of Brier loss minus the event's mean loss over observed forecasters, including self. Events with fewer than two participants are excluded. This deliberately simple baseline is not Metaculus's log-based Peer Score and does not solve shifting participant composition or disconnected comparison groups.
@@ -79,7 +67,11 @@ Each output directory contains:
 
 Runtime and machine metadata vary between runs. Scientific outputs are deterministic for the same environment and configuration. Full forecast matrices are not stored by default; reconstruct a world using the saved resolved simulation configuration and `world_seed`, then use `outcome_seed` with NumPy's default generator. Artifacts contain oracle information for analysis; never supply it to a ranking method. `runs/` is Git-ignored. Nothing is committed automatically.
 
-## CollabEval under random assignment
+## Additional experiments
+
+Earlier complete, random, fixed-world, staggered-entry and two-period domain-shift scenarios remain runnable from their original paths, now with 30 ranked forecasters. Reproduce historical three- and five-forecaster results using published resolved configs or the [previous revision](https://github.com/listar2000/ai-forecast-eval/tree/2faf832/configs).
+
+### CollabEval under random assignment
 
 Run `configs/collabeval_random.yaml` through the usual CLI. All targets are ranked and the market is an auxiliary anchor. The `tuned_market` comparator substitutes market loss directly for SVD predictions, using the same model-specific tuning formula. Diagnostics contain asymptotic marginal intervals for population **mean Brier loss**, in input ID order. Scores are negative loss. The interval claim assumes representative events, independent assignment and stable cross-predictions. A structurally missing historical domain can invalidate it.
 
