@@ -1,0 +1,13 @@
+seed: 1234
+replicates: 200
+simulation:
+  participation: {mechanism: random, observation_probability: 0.35}
+  market: {enabled: true, epsilon: 0.1}
+methods:
+  - name: mean_brier
+  - name: fixed_effects_brier
+  - name: market_relative_brier
+  - name: collabeval_brier
+    label: tuned_market
+    parameters: {predictor: market}
+  - name: collabeval_brier

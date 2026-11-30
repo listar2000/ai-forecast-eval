@@ -50,8 +50,8 @@ class ExperimentConfig:
             raise ValueError('Unknown, duplicate, or empty metric list')
         for method in self.methods:
             make_method(method.name, method.parameters)  # fail before starting a run
-            if method.name == 'market_relative_brier' and not self.simulation.market.enabled:
-                raise ValueError('Enable simulation.market for market_relative_brier')
+            if method.name in ('market_relative_brier', 'collabeval_brier') and not self.simulation.market.enabled:
+                raise ValueError(f'Enable simulation.market for {method.name}')
 
     def to_dict(self):
         return asdict(self)

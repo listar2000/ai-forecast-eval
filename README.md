@@ -28,7 +28,7 @@ Lower risk is better. The simulator knows this quantity for every forecaster, in
 | Stage | What is implemented |
 | --- | --- |
 | [Simulate](src/forecast_eval/simulation/README.md) | Generate potential forecasts with constant or topic-specific error magnitudes. Observe a complete panel, a random subset, or staggered model lifetimes. Resample entire worlds or only their outcomes. |
-| [Estimate](src/forecast_eval/methods/README.md) | Rank by mean Brier loss, peer-adjusted loss, market-relative loss, or forecaster and question fixed effects. |
+| [Estimate](src/forecast_eval/methods/README.md) | Rank by mean Brier loss, peer-adjusted loss, market-relative loss, forecaster and question fixed effects, or cross-fitted CollabEval Brier estimates. |
 | [Evaluate](src/forecast_eval/evaluation/README.md) | Compare each ranking with the oracle using pairwise accuracy, Kendall’s tau-b, best-model selection, and selection regret. Paired replicates quantify Monte Carlo uncertainty in method comparisons. |
 
 [Read the two-page research note](docs/research-note.pdf) for the research question, estimators, and latest controlled comparison. For weekly updates, edit the [printable source](docs/research-note.html) and rebuild with `uvx weasyprint docs/research-note.html docs/research-note.pdf`.
