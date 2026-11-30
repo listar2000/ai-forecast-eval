@@ -1,10 +1,11 @@
+from .fixed_effects_brier import FixedEffectsBrier
 from .base import RankingMethod
 from .mean_brier import MeanBrier
 from .peer_brier import PeerBrier
 from .market_relative_brier import MarketRelativeBrier
 
 METHODS = {'mean_brier': MeanBrier, 'peer_brier': PeerBrier,
-           'market_relative_brier': MarketRelativeBrier}
+           'market_relative_brier': MarketRelativeBrier, 'fixed_effects_brier': FixedEffectsBrier}
 
 
 def register_method(name, method_class):

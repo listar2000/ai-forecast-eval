@@ -8,6 +8,10 @@ Collected November 9, 2026. Scope: priorities 1–4 from the meeting-history rea
 - [ForecastBench: A Dynamic Benchmark of AI Forecasting Capabilities](01_forecastbench/forecastbench_paper.pdf). Main paper and appendices. [arXiv record](https://arxiv.org/abs/2409.19839).
 - Reading focus: difficulty-adjusted Brier score, fixed-effect identification, use of market forecasts, and simulation assumptions.
 
+## Fixed-effects identification
+
+For the [OLS estimator](../src/forecast_eval/methods/fixed_effects_brier.py), read §2.2–2.3 of the ForecastBench supplement for its normalization and dataset/market distinction. Jochmans and Weidner explain how network connectivity affects the precision of fixed-effect estimates, including when units overlap only indirectly. [Fixed-Effect Regressions on Network Data](https://arxiv.org/abs/1608.01532).
+
 ## 2. Metaculus FutureEval
 
 - **Read first:** [The FutureEval model leaderboard](02_futureeval/model_leaderboard.md). Sylvain, February 10, 2026; edited February 23, 2026. [Original post](https://www.metaculus.com/notebooks/42076/the-futureeval-model-leaderboard/). This matches the meeting's discussion of pairwise score differences, ridge regression, staggered participation, and spot-score weighting.

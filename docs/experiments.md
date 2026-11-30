@@ -34,6 +34,7 @@ The YAML files expose event count, probability range, forecaster errors, partici
 
 ## Included methods
 
+- **Fixed-effects Brier:** jointly fit forecaster and question effects to the observed losses. The score is the negative fitted loss averaged over observed questions. A disconnected overlap graph cannot support a common ranking.
 - **Mean Brier:** negative average observed Brier loss.
 - **Brier peer adjustment:** negative average of Brier loss minus the event's mean loss over observed forecasters, including self. Events with fewer than two participants are excluded. This deliberately simple baseline is not Metaculus's log-based Peer Score and does not solve shifting participant composition or disconnected comparison groups.
 - **Market-relative Brier:** negative average loss difference against the market on the same observed events. Requires the complete market anchor. An imperfect market can introduce additional noise.
