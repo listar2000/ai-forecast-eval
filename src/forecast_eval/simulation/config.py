@@ -54,11 +54,16 @@ class ParticipationConfig:
     mechanism: str = 'complete'
     observation_probability: float = 0.5
     active_fraction: float = 0.6
+    budget: int = 0
 
     def __post_init__(self):
-        if self.mechanism not in ('complete', 'random', 'staggered'):
+        if self.mechanism not in ('complete', 'random', 'staggered', 'independent_budget', 'paired_budget'):
             raise ValueError('Unknown participation mechanism')
         probability(self.observation_probability, 'observation_probability')
+        if type(self.budget) is not int or self.budget < 0:
+            raise ValueError('budget must be a nonnegative integer')
+        if self.mechanism.endswith('_budget') != (self.budget > 0):
+            raise ValueError('A positive budget is required only for fixed-budget assignment')
         probability(self.active_fraction, 'active_fraction')
         if self.active_fraction == 0:
             raise ValueError('active_fraction must be positive')
@@ -92,12 +97,18 @@ class SimulationConfig:
     participation: ParticipationConfig = field(default_factory=ParticipationConfig)
     market: MarketConfig = field(default_factory=MarketConfig)
     truth: TruthConfig = field(default_factory=TruthConfig)
+    anchor_epsilons: Tuple[float, ...] = ()
 
     def __post_init__(self):
         lo, hi = self.events.probability_range
         if self.forecasters.generator == 'two_domain_error' and self.events.count < 2:
             raise ValueError('Both domains require at least one event')
         errors = [*self.forecasters.epsilons, *self.forecasters.second_domain_epsilons]
+        if self.participation.budget > self.events.count:
+            raise ValueError('Assignment budget exceeds available events')
+        for epsilon in self.anchor_epsilons:
+            probability(epsilon, 'anchor epsilon')
+            errors.append(epsilon)
         if self.market.enabled:
             errors.append(self.market.epsilon)
         if max(errors) > lo or max(errors) + hi > 1:

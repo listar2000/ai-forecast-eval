@@ -52,7 +52,7 @@ the same seed for a control with identical potential forecasts and outcomes.
 - **Brier peer adjustment:** negative average of Brier loss minus the event's mean loss over observed forecasters, including self. Events with fewer than two participants are excluded. This deliberately simple baseline is not Metaculus's log-based Peer Score and does not solve shifting participant composition or disconnected comparison groups.
 - **Market-relative Brier:** negative average loss difference against the market on the same observed events. Requires the complete market anchor. An imperfect market can introduce additional noise.
 
-All returned scores are higher-is-better. Their numeric values are not assumed to share a skill scale. Under complete overlap all four methods differ only by a constant offset, so they must produce the same ranking.
+All returned scores are higher-is-better. Their numeric values are not assumed to share a skill scale. Under complete overlap the implemented methods differ only by a constant offset, so they must produce the same ranking.
 
 ## Metrics and failures
 
@@ -62,7 +62,7 @@ All returned scores are higher-is-better. Their numeric values are not assumed t
 - **Selection regret:** expected excess oracle risk under the same tie-breaking rule.
 - **Estimate coverage** and **runtime:** fraction of forecasters with finite estimates and fit/result runtime in seconds.
 
-Absolute score/risk differences of at most 1e-12 are treated as ties. Comparisons of numerical skill values and confidence-interval coverage are not implemented yet because the initial methods do not estimate a common calibrated skill parameter or intervals.
+Absolute score/risk differences of at most 1e-12 are treated as ties. Ranking metrics apply across methods. For CollabEval, the inference summary below separately evaluates population Brier loss and intervals on their own scale.
 
 A forecaster with no usable data gets NaN internally, serialized as JSON `null`. If any forecaster is unranked, all ranking metrics for that method/replicate are null: the evaluator does not silently score an easier subpopulation. Failures are retained with error messages and zero estimate coverage. Aggregate metrics report valid counts, failure counts, and partial-ranking counts; valid-only averages must be read alongside those counts. Standard errors are undefined for fewer than two valid repetitions.
 
@@ -84,3 +84,9 @@ Runtime and machine metadata vary between runs. Scientific outputs are determini
 Run `configs/collabeval_random.yaml` through the usual CLI. All targets are ranked and the market is an auxiliary anchor. The `tuned_market` comparator substitutes market loss directly for SVD predictions, using the same model-specific tuning formula. Diagnostics contain asymptotic marginal intervals for population **mean Brier loss**, in input ID order. Scores are negative loss. The interval claim assumes representative events, independent assignment and stable cross-predictions. A structurally missing historical domain can invalidate it.
 
 Empty histories have missing estimates. A singleton uses raw loss with an undefined interval. Constant predictions disable tuning. If a target supplies no training examples in a fold its SVD row starts at zero. Use `uv run python scripts/summarize_collabeval.py RUN_DIRECTORY` to check MSE, width and coverage against expected Brier loss under the uniform-event generator.
+
+### Prospective paired comparisons
+
+In `configs/collabeval_prospective.yaml`, four auxiliary forecasters answer all 1,000 events. Each ranked target receives 250 events sampled uniformly without replacement. The paired design gives every target the same subset. Change `paired_budget` to `independent_budget` for independent subsets at the same cost. Shorten `anchor_epsilons` to retain only the first anchor at the same seed. The ranked targets, their outcomes and their assignments are invariant to this change.
+
+The optional `pair` selects two ranked IDs before seeing the observations. Algorithm 4 returns a separate left-minus-right **loss** gap (negative favors left), overlap count and marginal interval in each replicate's `pairwise_gap`. It tunes both predictors jointly, so the gap may differ from subtracting the leaderboard point estimates. The overlap term includes shared outcome covariance. With fewer than two observed events for either side, the contrast and interval are missing. The summary script above evaluates interval coverage, width and signed bias over valid replicates. This design evaluates a single prespecified contrast and makes no simultaneous ranking claim.

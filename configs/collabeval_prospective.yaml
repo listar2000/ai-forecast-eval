@@ -1,0 +1,11 @@
+seed: 1234
+replicates: 200
+simulation:
+  # Dense prospective forecasters serve only as anchors.
+  anchor_epsilons: [0.035, 0.065, 0.095, 0.145]
+  participation: {mechanism: paired_budget, budget: 250}
+methods:
+  - name: mean_brier
+  - name: fixed_effects_brier
+  - name: collabeval_brier
+    parameters: {pair: [forecaster_001, forecaster_002]}

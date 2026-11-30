@@ -32,3 +32,5 @@ The first four examples redraw the whole world per replicate. Domain shift chang
 | [outcomes.py](outcomes.py) and [truth.py](truth.py) | Sample binary outcomes and compute oracle risks on the common event set |
 
 **Add a setting.** To vary coverage, copy the [random missingness config](../../../configs/random_missingness.yaml) and change `simulation.participation.observation_probability`. For a new participation mechanism, accept its name and parameters in `ParticipationConfig`, then implement its branch in `generate_mask`. Return a boolean mask shaped like the full forecast matrix and use the supplied RNG. Check the expected coverage and confirm that changing only participation preserves oracle risks. See the [simulation tests](../../../tests/test_simulation.py).
+
+The [prospective budget experiment](../../../configs/collabeval_prospective.yaml) assigns an exact uniform random budget to each target, either independently or using a common subset. Optional `anchor_epsilons` generate auxiliary forecasters with complete event coverage on a separate random stream. Only target rows are ranked.

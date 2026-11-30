@@ -1,47 +1,44 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Ranking forecasters on a changing question set</title>
+<html lang="en"><meta charset="utf-8"><title>Ranking forecasters who answer different questions</title>
 <style>
-@page{size:letter;margin:.73in .85in .65in}
-*{box-sizing:border-box}body{margin:0;color:#202d32;font:11.4pt/1.4 Georgia,"Liberation Serif",serif}
-article+article{break-before:page}header,footer,th,.label,caption{font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;color:#246263;border-bottom:1px solid #497b7c;padding-bottom:7px;font-size:9pt}
-h1{font: bold 26pt/1.08 Georgia,serif;color:#142f39;margin:18px 0 12px}
-h2{font:bold 15.5pt Georgia,serif;margin:17px 0 5px;color:#18424b}p{margin:5px 0 8px}
-.eq{background:#eff5f4;border-left:3px solid #488080;padding:9px 13px;margin:9px 0;font-size:12pt}
-table{border-collapse:collapse;width:100%;margin:10px 0;font-size:10.7pt}
-th,td{padding:5px 8px;border-bottom:1px solid #cbd8d8;text-align:left}th{color:#285659;background:#eff5f4;font-size:9pt}
-.num{text-align:right;font-variant-numeric:tabular-nums}.small,footer{font-size:9.4pt}footer{border-top:1px solid #aebfc0;margin-top:14px;padding-top:8px;color:#394d54}a{color:#215b71}
+@page {size:letter;margin:.68in .84in .64in;@bottom-center{content:counter(page);font:10pt "Liberation Serif",serif}}
+*{box-sizing:border-box}body{margin:0;font:11.6pt/1.36 "Liberation Serif",serif;color:#141414}
+h1,h2,p,figure,ol{margin:0}h1{font-size:23pt;font-weight:normal;text-align:center;line-height:1.1}
+.by{text-align:center;font-size:11pt;margin:8px 0 17px}
+h2{font-size:15pt;margin:14px 0 6px}p{margin:0 0 7px}
+ol{padding-left:19px}li{padding-left:3px;margin-bottom:7px}li::marker{font-weight:bold}
+.eq{text-align:center;font-style:italic;margin:6px 0 7px}
+article+article{break-before:page}article+article h2:first-child{margin-top:0}
+table{border-collapse:collapse;width:100%;font:10.1pt/1.16 "Liberation Serif",serif;font-variant-numeric:tabular-nums}
+th,td{padding:3.4px 3px;text-align:right}th:first-child,td:first-child{text-align:left}
+thead{border-top:1.1pt solid;border-bottom:.55pt solid}tbody{border-bottom:1.1pt solid}th{font-weight:normal;vertical-align:bottom}
+tbody tr:nth-child(5){border-top:.45pt solid #777}
+caption{text-align:left;font-size:11.3pt;margin:9px 0 5px}
+.note{font-size:10pt;line-height:1.25;margin:6px 0 9px}a{color:inherit;text-decoration:underline}
 </style>
 <article>
-<header><span>AI Forecasting Ranking · Research progress</span><span>30 November 2026 · 1 / 2</span></header>
-<h1>Ranking forecasters on a changing question set</h1>
-<p>A new model cannot make an uncontaminated forecast for an event that has already resolved. Its mean score and its predecessor’s mean score can therefore reflect different topics, different peers, and different amounts of outcome noise. What would their ordering be if they had faced the same events?</p>
-<h2>A common target, even when forecasts are missing</h2>
-<p>For each of <i>J</i> binary events, draw a probability <i>p<sub>j</sub></i> and one shared outcome <i>Y<sub>j</sub></i> ∼ Bernoulli(<i>p<sub>j</sub></i>). Generate a potential forecast <i>q<sub>ij</sub></i> for every model, then reveal only the reports allowed by its participation window. Every estimator sees the same reports and outcomes.</p>
-<div class="eq"><i>R<sub>i</sub></i> = (1/<i>J</i>) Σ<sub>j</sub> (<i>q<sub>ij</sub></i> − <i>p<sub>j</sub></i>)² &nbsp; · &nbsp; lower common-panel risk indicates greater skill.</div>
-<p>Expected Brier loss on an event is <i>p<sub>j</sub></i>(1 − <i>p<sub>j</sub></i>) + (<i>q<sub>ij</sub></i> − <i>p<sub>j</sub></i>)². Averaging over the same events gives every model the same first term. The simulator knows the second term even for hidden reports, so it can grade an estimated ranking against a known target.</p>
-<h2>Two experiments expose different failure modes</h2>
-<p><b>Changing peers.</b> Five models enter in sequence. Each answers 600 of 1,000 events, with independent probabilities drawn uniformly from [0.2, 0.8]. Each forecast is the true probability plus or minus a model-specific error of fixed size. Skill gaps stay constant across questions, while the pool of competitors changes.</p>
-<p><b>Changing topics.</b> Two specialists and a generalist enter in sequence across two equal topic blocks. The specialists’ error sizes are 0.02 and 0.18, in opposite order. Each encounters 500 questions in its stronger domain and 100 in its weaker one. The generalist’s error size is always 0.10.</p>
-<table><thead><tr><th>Expected excess Brier loss</th><th class="num">Own 600 questions</th><th class="num">Common 1,000 questions</th></tr></thead><tbody>
-<tr><td>Either specialist</td><td class="num">0.00573</td><td class="num">0.01640</td></tr>
-<tr><td>Generalist</td><td class="num">0.01000</td><td class="num">0.01000</td></tr></tbody></table>
-<p>On its own questions, either specialist has lower expected excess loss. Giving both topics equal weight reverses that conclusion. Here the target topic mix is part of the scientific question.</p>
-<p><b>How we grade a ranking.</b> Pairwise accuracy counts correctly ordered pairs with distinct risks. Kendall’s τ<sub>b</sub> summarizes agreement with ties. Best selection measures how often we pick an oracle winner, and regret measures the excess risk of that choice. A tied first place is broken uniformly.</p>
-</article><article>
-<header><span>AI Forecasting Ranking · Research progress</span><span>30 November 2026 · 2 / 2</span></header>
-<h1>What the estimators recover</h1>
-<p><b>Score averages and anchors.</b> The three baselines average Brier loss, subtract the event’s mean participant loss, or subtract a complete market forecast’s loss. Peer centering inherits changes in the peer group. Market adjustment relies on the anchor’s relative skill across the questions a model sees.</p>
-<p><b>Additive fixed effects.</b> Following ForecastBench’s dataset-question estimator, fit observed losses as <i>L<sub>ij</sub> = a<sub>i</sub> + b<sub>j</sub> + e<sub>ij</sub></i> by least squares. Shared questions identify forecaster differences, including through intermediate competitors. A global ordering requires connected overlap. The model assigns each question the same difficulty shift for every forecaster. <a href="https://forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf">ForecastBench supplement, §§2 and 6</a>.</p>
-<table><thead><tr><th>Implemented estimator</th><th class="num">Changing peers<br>Pairs correct</th><th class="num">Changing topics<br>Generalist selected</th></tr></thead><tbody>
-<tr><td>Mean Brier</td><td class="num">87.50%</td><td class="num">9.5%</td></tr>
-<tr><td>Peer-adjusted Brier</td><td class="num">78.70%</td><td class="num">9.0%</td></tr>
-<tr><td>Market-relative Brier</td><td class="num">88.95%</td><td class="num">Market disabled</td></tr>
-<tr><td>Fixed-effects Brier</td><td class="num">91.85%</td><td class="num">7.0%</td></tr></tbody></table>
-<p class="small">200 paired replicates per design, seed 1234. In the changing-peers setting, fixed effects gained 4.35 percentage points over mean Brier (paired Monte Carlo SE 1.06 points). With complete participation in the two-topic control, all three enabled estimators selected the generalist in 82% of runs.</p>
-<h2>Which assumption should we relax next?</h2>
-<p><b>Pairwise regression.</b> FutureEval fits regularized skill differences to head-to-head log scores. This can stabilize thinly observed models. A common skill gap still cannot express two specialists trading places across domains. A Brier version would isolate the effect of regression from the choice of scoring rule. <a href="https://www.metaculus.com/notebooks/42076/the-futureeval-model-leaderboard/">FutureEval methodology</a>.</p>
-<p><b>Item response theory.</b> IRT models can allow questions to differ in how strongly they separate model abilities. Multiple ability dimensions could represent specialization. For forecasts we need to specify the response being modeled and translate fitted abilities back to expected loss on the reference mix. <a href="https://proceedings.mlr.press/v235/maia-polo24a.html">Maia Polo et al., 2024</a>.</p>
-<p><b>Matrix completion.</b> A low-rank model adds a forecaster–question interaction, such as <i>u<sub>i</sub></i> · <i>v<sub>j</sub></i>, to the additive effects. Averaging predicted losses across the common panel gives a ranking. Sparse topic blocks may leave those interactions weakly identified. <a href="https://doi.org/10.1007/s10208-009-9045-5">Candès &amp; Recht, 2009</a>.</p>
-<footer><b>Discussion for this week.</b> Before fitting latent factors, try the simplest diagnostic: estimate each model’s loss separately by observed topic and reweight both topics equally. Vary the number of weak-domain questions and measure when this recovers the generalist. The three families above remain research candidates.</footer>
+<h1>Ranking forecasters who answer different questions</h1>
+<p class="by">AI Forecasting Ranking &nbsp;·&nbsp; Research note &nbsp;·&nbsp; November 2026</p>
+<p>Suppose one model forecasts throughout the year and another arrives in July. We can compare their average scores, but a difficult autumn could decide the ranking. Asking the newer model to forecast January’s events after they resolve would give it access to the answers. How well can we recover the ranking we would have obtained by giving both models the same questions?</p>
+<p>In simulation we know each event’s probability <i>p</i> and every model’s forecast <i>q</i>, even the forecasts we hide from the estimators. We define the best forecaster as the one with the smallest average (<i>q</i> − <i>p</i>)² across all questions. The estimators only see submitted forecasts and the outcome <i>Y</i>, scored by Brier loss (<i>q</i> − <i>Y</i>)². On the same questions, expected Brier loss gives the same true ordering: the extra uncertainty <i>p</i>(1 − <i>p</i>) is shared by everyone.</p>
+<h2>1. How the methods rank forecasters</h2>
+<ol>
+<li><b>Mean Brier.</b> Average each forecaster’s loss on the questions it answered, and rank the smallest average first. This is a natural starting point when everybody answers the same questions. With different assignments, the average also reflects which questions each model got.</li>
+<li><b>Peer-adjusted Brier.</b> On each question, subtract the forecaster’s loss from the average loss of everyone who answered, including the forecaster itself. Rank by average improvement over peers. Questions with just one participant are skipped. A difficulty is that beating a weak group in January can be easier than keeping up with a strong group in July.</li>
+<li><b>Market-relative Brier.</b> Use a market forecast available on every question as the common opponent. If a forecaster’s loss on a question is 0.12 and the market’s is 0.15, the forecaster earns a 0.03 advantage. Average those advantages and rank the largest first.</li>
+<li><b>ForecastBench fixed effects.</b> Fit observed loss as a forecaster effect plus a question effect. Models that answered the same questions help estimate how much of a score difference belongs to the forecasters. An intermediate model that overlapped with both an early and a late entrant can connect them. Ranking by the smaller forecaster effect assumes a question shifts everyone’s expected loss by the same amount. <a href="https://forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf">ForecastBench, §2</a>.</li>
+<li><b>CollabEval.</b> Arrange losses in a table, one row per model and one column per question. Use patterns across rows to predict missing losses. Suppose the model’s assigned questions look easier than the full set: its predicted average loss is 0.12 on its questions and 0.15 overall. CollabEval adds a learned fraction of that 0.03 difference to its <em>observed</em> average, then ranks the adjusted averages. It learns how much to trust the adjustment by hiding observed questions and checking its predictions. The <b>tuned market</b> variant uses market loss alone to make the adjustment; comparing the two shows what predicting from several rows contributes. <a href="https://arxiv.org/pdf/2607.05046">Fisch et al., §4</a>.</li>
+</ol>
+<p><b>The simulated forecasters.</b> In the basic setting, five models each have a characteristic error size: their forecasts fall that distance above or below the true probability with equal chance. The specialist setting instead has three models. Two are accurate on different topics and encounter their stronger topic on five of every six assigned questions. A generalist has the lowest average error across both topics.</p>
+</article>
+<article>
+<h2>2. Which method recovers the ranking?</h2>
+<p>Each row summarizes 200 simulated benchmarks with 1,000 questions each. We give all methods the same forecasts and ask how often they order two forecasters correctly (Table 1) and how often they pick the best one overall (Table 2).</p>
+<table><caption><b>Table 1.</b> Forecaster pairs ranked in the correct order (%)</caption><thead><tr><th>Questions answered</th><th>Mean<br>Brier</th><th>Peer<br>Brier</th><th>Market-<br>relative</th><th>Fixed<br>effects</th><th>Tuned<br>market</th><th>Collab-<br>Eval</th></tr></thead><tbody><tr><td>All 1,000 questions</td><td><b>96.15</b></td><td><b>96.15</b></td><td><b>96.15</b></td><td><b>96.15</b></td><td><b>96.15</b></td><td><b>96.15</b></td></tr><tr><td>Random 35% per forecaster</td><td>79.25</td><td><b>83.90</b></td><td>81.85</td><td><b>83.90</b></td><td>82.90</td><td>80.60</td></tr><tr><td>600 consecutive questions¹</td><td>87.50</td><td>78.70</td><td>88.95</td><td><b>91.85</b></td><td>89.95</td><td>90.95</td></tr><tr><td>600 questions, topic switches¹</td><td>24.00</td><td>27.75</td><td>19.50</td><td><b>30.25</b></td><td>17.25</td><td>19.50</td></tr><tr><td>Different random sets of 250</td><td>75.50</td><td>77.25</td><td>—</td><td>77.20</td><td>—</td><td><b>82.70</b></td></tr><tr><td>Same random set of 250</td><td><b>86.40</b></td><td><b>86.40</b></td><td>—</td><td><b>86.40</b></td><td>—</td><td>86.20</td></tr></tbody></table>
+<table><caption><b>Table 2.</b> Runs in which the true best forecaster ranked first (%)</caption><thead><tr><th>Questions answered</th><th>Mean<br>Brier</th><th>Peer<br>Brier</th><th>Market-<br>relative</th><th>Fixed<br>effects</th><th>Tuned<br>market</th><th>Collab-<br>Eval</th></tr></thead><tbody><tr><td>All 1,000 questions</td><td><b>80.5</b></td><td><b>80.5</b></td><td><b>80.5</b></td><td><b>80.5</b></td><td><b>80.5</b></td><td><b>80.5</b></td></tr><tr><td>Random 35% per forecaster</td><td>37.5</td><td>44.0</td><td>34.5</td><td><b>45.5</b></td><td>36.0</td><td>41.5</td></tr><tr><td>600 consecutive questions¹</td><td>56.5</td><td>18.0</td><td>52.0</td><td><b>64.5</b></td><td>56.0</td><td>60.5</td></tr><tr><td>600 questions, topic switches¹</td><td><b>9.5</b></td><td>9.0</td><td>7.5</td><td>7.0</td><td>8.0</td><td>7.0</td></tr><tr><td>Different random sets of 250</td><td><b>40.0</b></td><td>28.5</td><td>—</td><td>30.0</td><td>—</td><td>31.5</td></tr><tr><td>Same random set of 250</td><td><b>48.0</b></td><td><b>48.0</b></td><td>—</td><td><b>48.0</b></td><td>—</td><td>46.0</td></tr></tbody></table>
+<p class="note">¹ Entry dates differ. Bold marks the best result per row. The first four rows include market forecasts. In the last two, four additional forecasters answer every question, and there is no market (—). Table 1 excludes truly tied pairs and gives half credit for estimated ties.</p>
+<h2>3. What changed with CollabEval?</h2>
+<p><b>With market forecasts for reference, fixed effects matched or beat CollabEval on pair order in every setting.</b> When each forecaster answered a random 35% of questions, CollabEval beat mean Brier (80.60% vs. 79.25%) but trailed fixed effects (83.90%). With complete participation, all methods gave the same ranking.</p>
+<p><b>With four reference forecasters, the answer depended on which 250 questions we asked.</b> On different random sets, CollabEval ranked 82.70% of pairs correctly, ahead of fixed effects at 77.20% (a 5.50-point gain, Monte Carlo standard error 1.11 points). Yet mean Brier picked the winner more often: 40.0% versus 31.5%. When all five answered the same 250 questions, ordinary mean Brier matched CollabEval.</p>
+<p><b>Specialization remains the hardest case.</b> No method selected the generalist in even 10% of runs. Adjusting for question difficulty did little to correct for which topics each specialist answered.</p>
 </article></html>

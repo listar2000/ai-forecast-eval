@@ -1,3 +1,4 @@
+from dataclasses import asdict
 import time
 import numpy as np
 from .monte_carlo import method_seed, outcome_rng
@@ -34,6 +35,8 @@ def run_experiment(config, progress=None):
                 scores_by_id = dict(zip(result.forecaster_ids, result.scores))
                 record['scores'] = [scores_by_id[i] for i in world.truth.forecaster_ids]
                 record['diagnostics'] = dict(result.diagnostics)
+                if result.pairwise_gap is not None:
+                    record['pairwise_gap'] = asdict(result.pairwise_gap)
                 if all_metrics['estimate_coverage'] < 1:
                     record['status'] = 'partial'
             except Exception as exc:
