@@ -1,0 +1,19 @@
+seed: 1234
+replicates: 200
+mode: resample_world
+simulation:
+  events:
+    count: 1000
+    probability_range: [0.2, 0.8]
+  forecasters:
+    generator: two_domain_error
+    # Early specialist, generalist, late specialist, in entry order.
+    epsilons: [0.02, 0.10, 0.18]
+    second_domain_epsilons: [0.18, 0.10, 0.02]
+  participation:
+    mechanism: staggered
+    active_fraction: 0.6
+methods:
+  - name: mean_brier
+  - name: peer_brier
+metrics: [pairwise_accuracy, best_selection, selection_regret]

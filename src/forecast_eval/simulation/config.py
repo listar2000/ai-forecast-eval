@@ -33,13 +33,19 @@ class ForecasterConfig:
     generator: str = 'additive_error'
     epsilons: Tuple[float, ...] = (0.0, 0.025, 0.05, 0.1, 0.15)
     sign_policy: str = 'independent_symmetric'
+    second_domain_epsilons: Tuple[float, ...] = ()
 
     def __post_init__(self):
-        if self.generator != 'additive_error' or self.sign_policy != 'independent_symmetric':
+        if self.generator not in ('additive_error', 'two_domain_error') or self.sign_policy != 'independent_symmetric':
             raise ValueError('Unknown forecaster generator or sign policy')
         if len(self.epsilons) < 2:
             raise ValueError('At least two forecasters are required')
-        for epsilon in self.epsilons:
+        if self.generator == 'two_domain_error':
+            if len(self.second_domain_epsilons) != len(self.epsilons):
+                raise ValueError('Supply one second-domain epsilon per forecaster')
+        elif self.second_domain_epsilons:
+            raise ValueError('second_domain_epsilons requires two_domain_error')
+        for epsilon in (*self.epsilons, *self.second_domain_epsilons):
             probability(epsilon, 'epsilon')
 
 
@@ -89,7 +95,9 @@ class SimulationConfig:
 
     def __post_init__(self):
         lo, hi = self.events.probability_range
-        errors = list(self.forecasters.epsilons)
+        if self.forecasters.generator == 'two_domain_error' and self.events.count < 2:
+            raise ValueError('Both domains require at least one event')
+        errors = [*self.forecasters.epsilons, *self.forecasters.second_domain_epsilons]
         if self.market.enabled:
             errors.append(self.market.epsilon)
         if max(errors) > lo or max(errors) + hi > 1:
