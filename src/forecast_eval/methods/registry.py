@@ -4,9 +4,18 @@ from .base import RankingMethod
 from .mean_brier import MeanBrier
 from .peer_brier import PeerBrier
 from .market_relative_brier import MarketRelativeBrier
+from .market_fixed_effects_brier import MarketFixedEffectsBrier
+from .weighted_fixed_effects_brier import WeightedFixedEffectsBrier
 
-METHODS = {'collabeval_brier': CollabEvalBrier, 'mean_brier': MeanBrier, 'peer_brier': PeerBrier,
-           'market_relative_brier': MarketRelativeBrier, 'fixed_effects_brier': FixedEffectsBrier}
+METHODS = {
+    'collabeval_brier': CollabEvalBrier,
+    'mean_brier': MeanBrier,
+    'peer_brier': PeerBrier,
+    'market_relative_brier': MarketRelativeBrier,
+    'fixed_effects_brier': FixedEffectsBrier,
+    'market_fixed_effects_brier': MarketFixedEffectsBrier,
+    'weighted_fixed_effects_brier': WeightedFixedEffectsBrier
+}
 
 
 def register_method(name, method_class):
