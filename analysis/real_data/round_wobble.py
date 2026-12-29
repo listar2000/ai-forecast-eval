@@ -1,6 +1,6 @@
 """How much a pair of forecasters' gap moves between rounds, against what independent questions would give."""
 # how much does a model's edge move from round to round, beyond question sampling (clustered by question)?
-import pandas as pd, numpy as np
+import sys, pandas as pd, numpy as np
 a=pd.read_parquet(sys.argv[1],columns=['item','round','source','id','bot','loss','fc','imputed','market']).astype({'item':str,'round':str,'source':str,'fc':str,'id':str})
 a=a[~a.bot]; a=a[a.groupby(['fc','round']).imputed.transform('mean')<=.05]
 a['q']=a.source+a.id; cnt=a.groupby('fc')['round'].nunique(); keep=cnt[cnt>=8].index; a=a[a.fc.isin(keep)]
