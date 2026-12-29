@@ -1,0 +1,35 @@
+setting,method,all,share,none
++newer,mean_brier,0.6151,0.6372,0.6101
++newer,peer_brier,0.6559,0.7067,0.6445
++newer,market_relative_brier,0.6579,0.6735,0.6544
++newer,fixed_effects_brier,0.7188,0.7176,0.7191
++harder,mean_brier,0.5465,0.6199,0.53
++harder,peer_brier,0.741,0.7568,0.7375
++harder,market_relative_brier,0.6733,0.7111,0.6648
++harder,fixed_effects_brier,0.7383,0.7564,0.7342
+real mask,mean_brier,0.6158,0.6668,0.6044
+real mask,peer_brier,0.7227,0.7432,0.7182
+real mask,market_relative_brier,0.6567,0.7012,0.6467
+real mask,fixed_effects_brier,0.7188,0.7426,0.7135
+mcar,mean_brier,0.6116,0.6263,0.6083
+mcar,peer_brier,0.7225,0.7417,0.7182
+mcar,market_relative_brier,0.6524,0.6694,0.6486
+mcar,fixed_effects_brier,0.7225,0.7416,0.7182
++both,mean_brier,0.3942,0.55,0.3592
++both,peer_brier,0.6703,0.7185,0.6595
++both,market_relative_brier,0.673,0.6848,0.6704
++both,fixed_effects_brier,0.7397,0.7296,0.742
+mcar+both,mean_brier,0.5819,0.5759,0.5832
+mcar+both,peer_brier,0.7495,0.7426,0.7511
+mcar+both,market_relative_brier,0.6755,0.6656,0.6777
+mcar+both,fixed_effects_brier,0.7495,0.7425,0.7511
++both+mix,mean_brier,0.399,0.5431,0.3666
++both+mix,peer_brier,0.6644,0.6976,0.657
++both+mix,market_relative_brier,0.668,0.6695,0.6677
++both+mix,fixed_effects_brier,0.7283,0.7071,0.7331
++both+mix,fe_by_topic,0.7319,0.7178,0.7351
+"+both+mix, mild",mean_brier,0.3838,0.5295,0.3511
+"+both+mix, mild",peer_brier,0.6602,0.6999,0.6513
+"+both+mix, mild",market_relative_brier,0.6414,0.6542,0.6385
+"+both+mix, mild",fixed_effects_brier,0.7256,0.7106,0.729
+"+both+mix, mild",fe_by_topic,0.7155,0.6972,0.7196

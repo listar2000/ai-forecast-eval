@@ -1,0 +1,29 @@
+setting,method,mean,sem,size
+coin flips,mean_brier,0.6762,0.0021,600
+coin flips,peer_brier,0.7707,0.0017,600
+coin flips,market_relative_brier,0.7226,0.0019,600
+coin flips,fixed_effects_brier,0.7709,0.0017,600
+rounds,mean_brier,0.7031,0.0024,600
+rounds,peer_brier,0.7699,0.0017,600
+rounds,market_relative_brier,0.7363,0.0022,600
+rounds,fixed_effects_brier,0.7697,0.0017,600
+rounds+harder,mean_brier,0.6805,0.0027,600
+rounds+harder,peer_brier,0.7688,0.0017,600
+rounds+harder,market_relative_brier,0.7345,0.0021,600
+rounds+harder,fixed_effects_brier,0.7682,0.0017,600
+rounds+newer,mean_brier,0.706,0.004,600
+rounds+newer,peer_brier,0.7286,0.0017,600
+rounds+newer,market_relative_brier,0.735,0.0033,600
+rounds+newer,fixed_effects_brier,0.77,0.0018,600
+rounds+both,mean_brier,0.5946,0.0045,600
+rounds+both,peer_brier,0.7277,0.0017,600
+rounds+both,market_relative_brier,0.7316,0.0033,600
+rounds+both,fixed_effects_brier,0.7691,0.0018,600
+coin flips+both,mean_brier,0.6849,0.0021,600
+coin flips+both,peer_brier,0.7684,0.0017,600
+coin flips+both,market_relative_brier,0.7212,0.0019,600
+coin flips+both,fixed_effects_brier,0.7683,0.0017,600
+repo staggered order,mean_brier,0.6825,0.0065,600
+repo staggered order,peer_brier,0.6542,0.0017,600
+repo staggered order,market_relative_brier,0.729,0.0046,600
+repo staggered order,fixed_effects_brier,0.7704,0.0021,600
