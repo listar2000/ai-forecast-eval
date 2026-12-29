@@ -30,7 +30,7 @@ class MarketFixedEffectsBrier(RankingMethod):
         while market_id in data.forecaster_ids:
             market_id += "_"
 
-        forecaster_ids = (market_id,) + data.forecaster_ids 
+        forecaster_ids = (market_id,) + data.forecaster_ids
 
         # 3. construct a new forecasts object
         augmented = ObservedForecasts(
@@ -59,30 +59,3 @@ class MarketFixedEffectsBrier(RankingMethod):
 
 
         return self
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -95,3 +95,10 @@ def test_invalid_yaml_has_cli_error(tmp_path):
     with pytest.raises(SystemExit) as caught:
         main([str(path), '--output', str(tmp_path/'run')])
     assert caught.value.code == 2
+
+
+@pytest.mark.parametrize('weighting', ['market_event', 'forecaster_market'])
+def test_market_weighting_requires_market(weighting):
+    methods = (MethodConfig('weighted_fixed_effects_brier', {'weighting': weighting}),)
+    with pytest.raises(ValueError, match='Enable simulation.market'):
+        ExperimentConfig(methods=methods)

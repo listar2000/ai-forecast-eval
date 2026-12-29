@@ -54,6 +54,9 @@ class ExperimentConfig:
                     'market_relative_brier',
                     'market_fixed_effects_brier'
                 ) or (
+                    method.name == 'weighted_fixed_effects_brier' and
+                    method.parameters.get('weighting') in ('market_event', 'forecaster_market')
+                ) or (
                     method.name == 'collabeval_brier' and
                     (method.parameters.get('predictor') == 'market' or not self.simulation.anchor_epsilons)
                 )
