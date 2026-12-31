@@ -34,6 +34,13 @@ def solve_weighted_effects(loss, w):
     return effects, event_effects
 
 class WeightedFixedEffectsBrier(RankingMethod):
+    """Estimate negative mean loss across events observed at least once.
+
+    Market modes use forecast-time Bernoulli variance as a working scale
+    for fitting missing cells, not as the target distribution. Observed
+    losses keep equal weight. Missing cells still rely on additive effects;
+    connectivity alone does not guarantee unbiased extrapolation.
+    """
 
     def __init__(
         self, *,
@@ -106,8 +113,12 @@ class WeightedFixedEffectsBrier(RankingMethod):
             event_scale = np.ones(mask.shape[1])
 
             if use_market:
-                market_loss = (data.market_forecasts[used] - data.outcomes[used])**2
-                event_scale = np.maximum(market_loss, self.event_floor)
+                # Realized market error would give different weights to Yes
+                # and No on the very same question.
+                market = data.market_forecasts[used]
+                event_scale = np.maximum(market * (1 - market), self.event_floor)
+                diagnostics['event_scale'] = 'market_bernoulli_variance'
+                diagnostics['target'] = 'equal_events_observed_or_imputed'
 
             # forecaster-specific variance
 
@@ -132,7 +143,14 @@ class WeightedFixedEffectsBrier(RankingMethod):
 
             alpha, beta = solve_weighted_effects(loss, w)
 
-            scores[active] = -(alpha + beta.mean())
+            if use_market:
+                # Averaging fitted effects alone retains the WLS event mix.
+                # Standardize over one common panel, using fitted losses only
+                # where the original loss is unavailable.
+                fitted = alpha[:, None] + beta[None, :]
+                scores[active] = -np.where(mask > 0, loss, fitted).mean(axis=1)
+            else:
+                scores[active] = -(alpha + beta.mean())
 
             diagnostics['min_weight'] = float(w[mask > 0].min())
             diagnostics['max_weight'] = float(w.max())
@@ -144,52 +162,3 @@ class WeightedFixedEffectsBrier(RankingMethod):
         )
 
         return self
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
